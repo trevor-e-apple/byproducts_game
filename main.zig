@@ -30,4 +30,26 @@ pub fn main() !void {
     // Initial window setup
     const window = try sdl3.video.Window.init("Byproducts", screen_width, screen_height, sdl3.video.Window.Flags{});
     defer window.deinit();
+
+    var fps_capper = sdl3.extras.FramerateCapper(f32){ .mode = .{ .limited = fps } };
+    var quit = false;
+
+    while (!quit) {
+        // Delay to limit he FPS, returned delta time not needed
+        _ = fps_capper.delay();
+
+        const surface = try window.getSurface();
+        try surface.fillRect(null, surface.mapRgb(128, 30, 255));
+        try window.updateSurface();
+
+        while (sdl3.events.poll()) |event| {
+            switch (event) {
+                .quit => quit = true,
+                .terminating => quit = true,
+                else => {},
+            }
+        }
+
+        _ = arena.reset(.retain_capacity);
+    }
 }
